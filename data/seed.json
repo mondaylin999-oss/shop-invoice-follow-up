@@ -1,0 +1,57 @@
+{
+  "shop": {
+    "name": "Nila Stationery",
+    "owner": "Demo owner desk",
+    "currency": "INR",
+    "note": "Fictional shop and invoices for a local prototype. No real customers."
+  },
+  "asOf": "2026-12-29",
+  "invoices": [
+    {
+      "id": "inv-1042",
+      "customer": "Riverdale Tuition Centre",
+      "contactHint": "demo-desk-a",
+      "amount": 8600,
+      "dueOffsetDays": -12,
+      "status": "overdue",
+      "items": "Exam pads and marker cartons"
+    },
+    {
+      "id": "inv-1048",
+      "customer": "North Hall Hostel",
+      "contactHint": "demo-desk-b",
+      "amount": 4250,
+      "dueOffsetDays": -5,
+      "status": "overdue",
+      "items": "Printer paper and files"
+    },
+    {
+      "id": "inv-1051",
+      "customer": "City Chess Club",
+      "contactHint": "demo-desk-c",
+      "amount": 1980,
+      "dueOffsetDays": -1,
+      "status": "overdue",
+      "items": "Score sheets and pens"
+    },
+    {
+      "id": "inv-1055",
+      "customer": "Lakeview Clinic reception",
+      "contactHint": "demo-desk-d",
+      "amount": 3120,
+      "dueOffsetDays": 2,
+      "status": "due",
+      "items": "Appointment cards"
+    },
+    {
+      "id": "inv-1033",
+      "customer": "Green Park Library",
+      "contactHint": "demo-desk-e",
+      "amount": 5400,
+      "dueOffsetDays": -20,
+      "status": "paid",
+      "items": "Catalogue labels"
+    }
+  ],
+  "drafts": []
+}
