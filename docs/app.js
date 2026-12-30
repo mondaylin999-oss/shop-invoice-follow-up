@@ -16,46 +16,57 @@ async function api(path, options) {
   return data;
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function rupees(amount) {
   return `${state.shop.currency} ${amount.toLocaleString("en-IN")}`;
 }
 
 function render() {
   stats.innerHTML = `
-    <article class="stat"><span class="muted">${state.shop.name}</span><strong>${rupees(state.totals.outstanding)}</strong><span class="muted">Outstanding</span></article>
-    <article class="stat"><span class="muted">Overdue invoices</span><strong>${state.totals.overdueCount}</strong></article>
-    <article class="stat"><span class="muted">Overdue amount</span><strong>${rupees(state.totals.overdueAmount)}</strong></article>
-    <article class="stat"><span class="muted">Reviewed drafts</span><strong>${state.totals.reviewedCount}/${state.totals.draftCount}</strong></article>
+    <article class="stat"><span class="label">${escapeHtml(state.shop.name)}</span><strong>${escapeHtml(rupees(state.totals.outstanding))}</strong><span class="hint">Outstanding</span></article>
+    <article class="stat"><span class="label">Overdue invoices</span><strong>${state.totals.overdueCount}</strong><span class="hint">Need a draft review</span></article>
+    <article class="stat"><span class="label">Overdue amount</span><strong>${escapeHtml(rupees(state.totals.overdueAmount))}</strong><span class="hint">Unpaid overdue total</span></article>
+    <article class="stat"><span class="label">Reviewed drafts</span><strong>${state.totals.reviewedCount}/${state.totals.draftCount}</strong><span class="hint">Still unsent</span></article>
   `;
   policy.textContent = state.sendPolicy;
 
   invoiceList.innerHTML = state.invoices.map((invoice) => `
-    <article class="card">
-      <div><span class="badge ${invoice.aging}">${invoice.aging}</span> · ${invoice.id}</div>
-      <strong>${invoice.customer}</strong>
-      <div class="muted">${invoice.items} · ${rupees(invoice.amount)} · due ${invoice.dueDate}</div>
+    <article class="card invoice-card ${escapeHtml(invoice.aging)}">
+      <div>
+        <div class="card-kicker"><span class="badge ${escapeHtml(invoice.aging)}">${escapeHtml(invoice.aging)}</span><span class="invoice-id">${escapeHtml(invoice.id)}</span></div>
+        <strong class="customer">${escapeHtml(invoice.customer)}</strong>
+      </div>
+      <div class="amount">${escapeHtml(rupees(invoice.amount))}</div>
+      <div class="meta-line">${escapeHtml(invoice.items)} · due ${escapeHtml(invoice.dueDate)}</div>
       <div class="actions">
-        ${invoice.status !== "paid" ? `<button type="button" data-draft="${invoice.id}">Draft reminder</button>` : ""}
-        ${invoice.status !== "paid" ? `<button type="button" class="ghost" data-paid="${invoice.id}">Mark paid</button>` : ""}
+        ${invoice.status !== "paid" ? `<button type="button" data-draft="${escapeHtml(invoice.id)}">Draft reminder</button>` : ""}
+        ${invoice.status !== "paid" ? `<button type="button" class="ghost" data-paid="${escapeHtml(invoice.id)}">Mark paid</button>` : `<span class="muted">Paid in this demo ledger</span>`}
       </div>
     </article>
   `).join("");
 
   if (!state.drafts.length) {
-    draftList.innerHTML = `<p class="muted">No drafts yet. Choose an unpaid invoice and draft a reminder for review.</p>`;
+    draftList.innerHTML = `<div class="empty"><strong>No drafts yet</strong><p class="muted">Choose an unpaid invoice and draft a reminder for review.</p></div>`;
     return;
   }
 
   draftList.innerHTML = state.drafts.map((draft) => `
-    <article class="card" data-draft-card="${draft.id}">
-      <div><span class="badge ${draft.status}">${draft.status}</span> · ${draft.tone} · ${draft.invoiceId}</div>
-      <strong>${draft.customer}</strong>
-      <textarea data-body="${draft.id}">${draft.body}</textarea>
+    <article class="card" data-draft-card="${escapeHtml(draft.id)}">
+      <div class="card-kicker"><span class="badge ${escapeHtml(draft.status)}">${escapeHtml(draft.status)}</span><span class="draft-meta">${escapeHtml(draft.tone)} · ${escapeHtml(draft.invoiceId)}</span></div>
+      <strong class="customer">${escapeHtml(draft.customer)}</strong>
+      <textarea data-body="${escapeHtml(draft.id)}">${escapeHtml(draft.body)}</textarea>
       <div class="actions">
-        <button type="button" data-save="${draft.id}">Save edit</button>
-        ${draft.status !== "reviewed" ? `<button type="button" data-review="${draft.id}">Mark reviewed</button>` : ""}
+        <button type="button" data-save="${escapeHtml(draft.id)}">Save edit</button>
+        ${draft.status !== "reviewed" ? `<button type="button" class="review" data-review="${escapeHtml(draft.id)}">Mark reviewed</button>` : ""}
       </div>
-      <p class="status" data-status="${draft.id}"></p>
+      <p class="status" data-status="${escapeHtml(draft.id)}"></p>
     </article>
   `).join("");
 }
@@ -71,6 +82,10 @@ invoiceList.addEventListener("click", async (event) => {
   if (draftId) {
     state = await api(`/api/invoices/${draftId}/draft`, { method: "POST", body: "{}" });
     render();
+    const card = document.querySelector("[data-draft-card]");
+    if (card && window.matchMedia("(max-width: 900px)").matches) {
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
   if (paidId) {
     state = await api(`/api/invoices/${paidId}/paid`, { method: "POST", body: "{}" });
@@ -97,5 +112,5 @@ resetBtn.addEventListener("click", async () => {
 });
 
 refresh().catch((error) => {
-  stats.innerHTML = `<article class="stat"><strong>Could not load demo data</strong><span>${error.message}</span></article>`;
+  stats.innerHTML = `<article class="stat"><strong>Could not load demo data</strong><span>${escapeHtml(error.message)}</span></article>`;
 });

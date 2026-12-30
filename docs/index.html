@@ -4,35 +4,59 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Shop Invoice Follow-up</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%239a4d1c'/></svg>" />
+    <meta name="description" content="Practice-build demo for reviewing shop invoices and editing reminder drafts. Nothing is sent." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f3d3a'/><path d='M8 10h16v3H8zm0 6h11v3H8zm0 6h14v3H8z' fill='%23f0b429'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="banner">Drafts only. This prototype never sends email, SMS, or chat messages.</div>
+    <div class="banner" role="status">
+      <span class="banner-kicker">Demo mode</span>
+      <span>Drafts only. This prototype never sends email, SMS, or chat messages.</span>
+    </div>
+
     <header class="top">
-      <div>
-        <p class="eyebrow">Galuxium Nexus V3 · Small-business SaaS</p>
-        <h1>Shop Invoice Follow-up</h1>
-        <p class="lede">Review overdue invoices and edit reminder drafts before any human follow-up.</p>
+      <div class="brand">
+        <div class="mark" aria-hidden="true">NS</div>
+        <div>
+          <p class="eyebrow">Galuxium Nexus V3 · Small-business SaaS · Practice build</p>
+          <h1>Shop Invoice Follow-up</h1>
+          <p class="lede">Review overdue invoices and edit reminder drafts before any human follow-up.</p>
+        </div>
       </div>
-      <button id="resetBtn" class="ghost" type="button">Reset demo data</button>
+      <div class="header-actions">
+        <span class="chip">Demo mode</span>
+        <button id="resetBtn" class="ghost" type="button">Reset demo data</button>
+      </div>
     </header>
 
     <main>
-      <section class="stats" id="stats"></section>
+      <section class="stats" id="stats" aria-live="polite"></section>
 
       <section class="grid">
         <article class="panel">
-          <h2>Invoices</h2>
+          <div class="panel-head">
+            <h2>Invoices</h2>
+            <p class="panel-note">Seeded shop ledger</p>
+          </div>
           <div id="invoiceList"></div>
         </article>
-        <article class="panel">
-          <h2>Reminder drafts</h2>
-          <p class="muted" id="policy"></p>
+        <article class="panel panel-drafts">
+          <div class="panel-head">
+            <h2>Reminder drafts</h2>
+            <p class="panel-note">Review only</p>
+          </div>
+          <p class="policy" id="policy"></p>
           <div id="draftList"></div>
         </article>
       </section>
     </main>
+
+    <footer class="foot">
+      <p>Practice build for Nila Stationery. Fictional invoices stay in this browser. Nothing is emailed, messaged, or sent.</p>
+    </footer>
 
     <script src="./static-api.js"></script>
     <script src="./app.js"></script>
